@@ -1,0 +1,1651 @@
+ 
+ <!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+   <title>Hybrilink Pharma - espace vendeur</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+
+<!-- PWA Meta Tags -->
+  <meta name="application-name" content="TheoVêt">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="TheoVêt">
+  <meta name="description" content="Solution complète de gestion de commerce de vêtements">
+  <meta name="format-detection" content="telephone=no">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="msapplication-TileColor" content="#3498db">
+  <meta name="msapplication-tap-highlight" content="no">
+  <meta name="theme-color" content="#3498db">
+
+   <!-- Service Worker et mise à jour -->
+
+
+
+  <!-- Apple Touch Icons -->
+  <link rel="apple-touch-icon" href="icon-192x192.png">
+  <link rel="apple-touch-icon" sizes="192x192" href="icon-192x192.png">
+  <link rel="apple-touch-icon" sizes="72x72" href="icon-72x72.png">
+  <link rel="apple-touch-icon" sizes="167x167" href="icon-167x167.png">
+
+  <!-- Manifest -->
+  <link rel="manifest" href="manifest.json">
+
+    <!-- Bootstrap 5 + Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        :root {
+            --primary: #0d6efd;
+            --primary-light: #e6f2ff;
+            --primary-dark: #0b5ed7;
+            --success: #198754;
+            --warning: #ffc107;
+            --danger: #dc3545;
+            --gray-50: #f8fafc;
+            --gray-100: #f1f5f9;
+            --gray-200: #e2e8f0;
+            --gray-700: #334155;
+            --gray-900: #0f172a;
+        }
+
+        body {
+            white;
+            min-height: 100vh;
+        }
+
+        /* Login Page */
+      
+        /* Dashboard */
+        .dashboard-container {
+            display: none;
+            min-height: 100vh;
+            background: #f8fafc;
+        }
+
+        /* Navbar */
+        .navbar-custom {
+            background: white;
+            box-shadow: 0 2px 20px rgba(0,0,0,0.05);
+            padding: 15px 0;
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            color: var(--primary) !important;
+            font-size: 1.5rem;
+        }
+
+        .pharmacy-name {
+            background: var(--gray-50);
+            padding: 8px 15px;
+            border-radius: 30px;
+            border: 1px solid var(--gray-200);
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .vendeur-name {
+            background: var(--gray-50);
+            padding: 8px 15px;
+            border-radius: 30px;
+            border: 1px solid var(--gray-200);
+            font-weight: 500;
+        }
+
+        /* Menu Button */
+        .menu-toggle {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .menu-toggle:hover {
+            background: var(--primary-dark);
+            transform: scale(1.05);
+        }
+
+        /* Sidebar */
+        .sidebar-menu {
+            background: white;
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+            border: 1px solid var(--gray-200);
+            position: fixed;
+            top: 80px;
+            left: 20px;
+            width: 280px;
+            height: calc(100vh - 100px);
+            z-index: 1000;
+            transform: translateX(-320px);
+            transition: transform 0.3s ease;
+            overflow-y: auto;
+        }
+
+        .sidebar-menu.show {
+            transform: translateX(0);
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.5);
+            z-index: 999;
+            display: none;
+        }
+
+        .sidebar-overlay.show {
+            display: block;
+        }
+
+        .nav-pills .nav-link {
+            color: var(--gray-700);
+            padding: 12px 15px;
+            border-radius: 12px;
+            margin-bottom: 5px;
+            font-weight: 500;
+            transition: all 0.3s;
+            text-align: left;
+            width: 100%;
+        }
+
+        .nav-pills .nav-link:hover {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .nav-pills .nav-link.active {
+            background: var(--primary);
+            color: white;
+        }
+
+        .nav-pills .nav-link i {
+            margin-right: 10px;
+            width: 20px;
+        }
+
+        /* Content Cards */
+        .content-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.02);
+            border: 1px solid var(--gray-200);
+            margin-bottom: 25px;
+        }
+
+        .card-title {
+            color: var(--gray-900);
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Info Cards */
+        .info-card {
+            background: var(--gray-50);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid var(--gray-200);
+            transition: all 0.3s;
+        }
+
+        .info-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(13,110,253,0.1);
+        }
+
+        .info-icon {
+            width: 50px;
+            height: 50px;
+            background: var(--primary-light);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--primary);
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+        }
+
+        /* Stock Cards */
+        .stock-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            border: 1px solid var(--gray-200);
+            transition: all 0.3s;
+            margin-bottom: 15px;
+        }
+
+        .stock-card:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-color: var(--primary);
+        }
+
+        .stock-quantity {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .stock-expiry {
+            font-size: 0.85rem;
+            color: var(--gray-700);
+        }
+
+        .expiry-warning {
+            color: var(--warning);
+            font-weight: 600;
+        }
+
+        .expiry-danger {
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        /* Cart */
+        .cart-item {
+            background: var(--gray-50);
+            border-radius: 10px;
+            padding: 10px;
+            margin-bottom: 10px;
+            border: 1px solid var(--gray-200);
+        }
+
+        .cart-total {
+            background: var(--primary-light);
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        /* Sale Card */
+        .sale-card {
+            background: var(--gray-50);
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid var(--primary);
+            transition: all 0.3s;
+        }
+
+        .sale-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        /* Forms */
+        .form-control, .form-select {
+            border: 1.5px solid var(--gray-200);
+            border-radius: 12px;
+            padding: 12px 16px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(13,110,253,0.1);
+        }
+
+        .btn-primary-custom {
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-primary-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(13,110,253,0.3);
+        }
+
+        .btn-outline-custom {
+            background: transparent;
+            border: 1.5px solid var(--primary);
+            color: var(--primary);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-outline-custom:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-success-custom {
+            background: linear-gradient(135deg, #198754, #146c43);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 12px;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-success-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(25,135,84,0.3);
+        }
+
+        
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: var(--gray-700);
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            color: var(--gray-200);
+            margin-bottom: 15px;
+        }
+.login-card {
+    background: white;
+    border-radius: 40px;
+    padding: 0;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    max-width: 800px;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: row;
+}
+/* Login Page */
+.login-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0; /* Supprimé le padding pour coller aux bords */
+}
+
+/* Login Card - Fixé pour coller les éléments */
+.login-card {
+    background: white;
+    border-radius: 0; /* Supprimé le border-radius pour des bords droits */
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    max-width: 900px; /* Ajusté la largeur */
+    width: 100%;
+    display: flex;
+    flex-direction: row;
+    min-height: 600px; /* Hauteur fixe */
+    margin: 0; /* Supprimé les marges */
+    overflow: hidden; /* Pour que les enfants ne dépassent pas */
+}
+
+.login-left {
+    flex: 1;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0; /* Supprimé les marges */
+    padding: 0; /* Supprimé le padding */
+}
+
+.login-left img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover; /* L'image couvre tout l'espace */
+    display: block;
+    margin: 0; /* Supprimé les marges */
+    padding: 0; /* Supprimé le padding */
+}
+
+.login-right {
+    flex: 1;
+    padding: 40px;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: 0; /* Supprimé les marges */
+}
+
+/* Suppression des anciennes règles en conflit */
+.login-card {
+    background: white;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    max-width: 900px;
+    width: 100%;
+    overflow: hidden;
+    display: flex;
+    flex-direction: row;
+}
+
+.login-left {
+    flex: 1;
+    background: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    padding: 0;
+    margin: 0;
+}
+
+.login-left img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    margin: 10px;
+    padding: 0;
+}
+
+.login-right {
+    flex: 1;
+    padding: 40px;
+    background: white;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    margin: 0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .login-card {
+        flex-direction: row;
+        min-height: auto;
+        border-radius:40px;
+    }
+    
+    .login-left img {
+        height: 400px;
+    }
+    
+    .login-right {
+        padding: 30px;
+    }
+}
+
+        /* Loading Spinner */
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid var(--gray-200);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .loading-container {
+            text-align: center;
+            padding: 40px;
+        }
+
+        /* Badge styles */
+        .badge-success {
+            background-color: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .badge-warning {
+            background-color: #fff3cd;
+            color: #856404;
+        }
+
+        .badge-danger {
+            background-color: #f8d7da;
+            color: #842029;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Page -->
+  <!-- Login Page -->
+<div class="login-container" id="loginPage">
+    <div class="login-card">
+        <div class="login-left">
+            <img src="hb.png" alt="Hybrilink Pharma">
+        </div>
+        <div class="login-right">
+            <div class="login-header">
+                <div class="logo">
+                    <i class="bi bi-capsule"></i>
+                </div>
+                <h2>Hybrilink Pharma</h2>
+                <p class="text-muted">Espace Vendeur</p>
+            </div>
+            
+            <form id="loginForm" class="needs-validation" novalidate>
+                <div class="mb-4">
+                    <label class="form-label">Email</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="bi bi-envelope"></i>
+                        </span>
+                        <input type="email" class="form-control border-start-0" id="loginEmail" placeholder="vendeur@pharmacie.com" required>
+                    </div>
+                </div>
+                
+                <div class="mb-4">
+                    <label class="form-label">Mot de passe</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-light border-end-0">
+                            <i class="bi bi-lock"></i>
+                        </span>
+                        <input type="password" class="form-control border-start-0" id="loginPassword" placeholder="••••••••" required>
+                    </div>
+                </div>
+                
+                <button type="submit" class="btn btn-primary-custom w-100">
+                    <i class="bi bi-box-arrow-in-right me-2"></i>Se connecter
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+    <!-- Dashboard -->
+    <div class="dashboard-container" id="dashboard">
+        <!-- Navbar -->
+        <nav class="navbar navbar-custom">
+            <div class="container-fluid px-4">
+                <div class="d-flex align-items-center">
+                    <button class="menu-toggle me-3" id="menuToggle">
+                        <i class="bi bi-list"></i>
+                    </button>
+                    <span class="pharmacy-name" id="pharmacyNameDisplay">
+                        <i class="bi bi-building me-2"></i>Pharmacie
+                    </span>
+                </div>
+                
+                <div class="d-flex align-items-center gap-3">
+                    <span class="vendeur-name" id="vendeurNameDisplay">
+                        <i class="bi bi-person me-2"></i>Vendeur
+                    </span>
+                    <button class="btn btn-outline-danger btn-sm" onclick="logout()">
+                        <i class="bi bi-box-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Sidebar Overlay -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Sidebar Menu -->
+        <div class="sidebar-menu" id="sidebarMenu">
+            <div class="text-center mb-4">
+                <div class="bg-primary-light rounded-circle p-3 d-inline-block mb-3">
+                    <i class="bi bi-person-circle text-primary fs-1"></i>
+                </div>
+                <h6 id="vendeurFullName">Vendeur</h6>
+                <small class="text-muted" id="vendeurEmail">email@example.com</small>
+            </div>
+
+            <hr class="my-3">
+
+            <div class="nav flex-column nav-pills" role="tablist">
+                <button class="nav-link active" id="dashboard-tab" data-bs-toggle="pill" data-bs-target="#dashboardContent" type="button" role="tab">
+                    <i class="bi bi-speedometer2"></i>
+                    Tableau de bord
+                </button>
+                <button class="nav-link" id="stock-tab" data-bs-toggle="pill" data-bs-target="#stockContent" type="button" role="tab">
+                    <i class="bi bi-box"></i>
+                    Stock
+                </button>
+                <button class="nav-link" id="vente-tab" data-bs-toggle="pill" data-bs-target="#venteContent" type="button" role="tab">
+                    <i class="bi bi-cart"></i>
+                    Vente médicaments
+                </button>
+                <button class="nav-link" id="ventesToday-tab" data-bs-toggle="pill" data-bs-target="#ventesTodayContent" type="button" role="tab">
+                    <i class="bi bi-calendar-day"></i>
+                    Ventes d'aujourd'hui
+                </button>
+                <button class="nav-link" id="profil-tab" data-bs-toggle="pill" data-bs-target="#profilContent" type="button" role="tab">
+                    <i class="bi bi-person"></i>
+                    Profil
+                </button>
+            </div>
+
+            <hr class="my-3">
+
+            <div class="small text-muted">
+                <i class="bi bi-arrow-repeat me-1"></i>
+                Dernière synchro: <span id="lastSync">jamais</span>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="container-fluid px-4 py-4" style="margin-left: 0; transition: margin-left 0.3s;">
+            <div class="tab-content">
+                <!-- Dashboard Tab -->
+                <div class="tab-pane fade show active" id="dashboardContent" role="tabpanel">
+                    <div class="row">
+                        <div class="col-md-4 mb-4">
+                            <div class="info-card">
+                                <div class="info-icon">
+                                    <i class="bi bi-box"></i>
+                                </div>
+                                <h6 class="text-muted mb-2">Médicaments en stock</h6>
+                                <h3 id="dashboardStockCount">0</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-4">
+                            <div class="info-card">
+                                <div class="info-icon" style="background: #d1e7dd;">
+                                    <i class="bi bi-cart-check text-success"></i>
+                                </div>
+                                <h6 class="text-muted mb-2">Ventes aujourd'hui</h6>
+                                <h3 id="dashboardVentesCount">0</h3>
+                            </div>
+                        </div>
+                        <div class="col-md-4 mb-4">
+                            <div class="info-card">
+                                <div class="info-icon" style="background: #fff3cd;">
+                                    <i class="bi bi-exclamation-triangle text-warning"></i>
+                                </div>
+                                <h6 class="text-muted mb-2">Stock faible</h6>
+                                <h3 id="dashboardStockFaible">0</h3>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="content-card">
+                        <h4 class="card-title">
+                            <i class="bi bi-graph-up text-primary"></i>
+                            Activité récente
+                        </h4>
+                        
+                        <div id="recentActivity">
+                            <!-- Recent activity will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stock Tab -->
+                <div class="tab-pane fade" id="stockContent" role="tabpanel">
+                    <div class="content-card">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 class="card-title mb-0">
+                                <i class="bi bi-boxes text-primary"></i>
+                                Stock disponible
+                            </h4>
+                            <div>
+                                <button class="btn btn-outline-primary me-2" onclick="exportStockCSV()">
+                                    <i class="bi bi-file-earmark-spreadsheet"></i> Exporter
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <div class="input-group">
+                                <span class="input-group-text bg-light">
+                                    <i class="bi bi-search"></i>
+                                </span>
+                                <input type="text" class="form-control" id="searchStock" placeholder="Rechercher un médicament...">
+                            </div>
+                        </div>
+                        
+                        <div id="stockList">
+                            <!-- Stock items will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Vente Tab -->
+                <div class="tab-pane fade" id="venteContent" role="tabpanel">
+                    <div class="row">
+                        <div class="col-lg-5">
+                            <div class="content-card">
+                                <h4 class="card-title">
+                                    <i class="bi bi-cart-plus text-primary"></i>
+                                    Nouvelle vente
+                                </h4>
+                                
+                                <form id="venteForm">
+                                    <div class="mb-3">
+                                        <label class="form-label">Médicament</label>
+                                        <select class="form-select" id="venteMedicament" required>
+                                            <option value="">Sélectionner un médicament</option>
+                                        </select>
+                                    </div>
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Quantité</label>
+                                            <input type="number" class="form-control" id="venteQuantite" min="1" value="1" required>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <label class="form-label">Prix unitaire</label>
+                                            <input type="number" class="form-control" id="ventePrix" readonly>
+                                        </div>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Client (optionnel)</label>
+                                        <input type="text" class="form-control" id="venteClient" placeholder="Nom du client">
+                                    </div>
+                                    <button type="button" class="btn btn-primary-custom w-100" onclick="ajouterAuPanierVente()">
+                                        <i class="bi bi-cart-plus me-2"></i>Ajouter au panier
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-7">
+                            <div class="content-card">
+                                <h4 class="card-title">
+                                    <i class="bi bi-basket text-primary"></i>
+                                    Panier de vente
+                                </h4>
+                                
+                                <div id="panierVenteItems" style="max-height: 300px; overflow-y: auto;">
+                                    <!-- Panier items will be added here -->
+                                </div>
+                                
+                                <div class="cart-total mt-3">
+                                    <div class="d-flex justify-content-between">
+                                        <span class="fw-bold">Total:</span>
+                                        <span class="fw-bold" id="panierVenteTotal">0 FCFA</span>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-3">
+                                    <button class="btn btn-success-custom w-100" onclick="validerVente()">
+                                        <i class="bi bi-check-circle me-2"></i>Finaliser la vente
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Ventes Today Tab -->
+                <div class="tab-pane fade" id="ventesTodayContent" role="tabpanel">
+                    <div class="content-card">
+                        <h4 class="card-title">
+                            <i class="bi bi-calendar-check text-primary"></i>
+                            Ventes du jour
+                        </h4>
+                        
+                        <div class="row mb-4">
+                            <div class="col-md-4">
+                                <div class="info-card">
+                                    <h6 class="text-muted">Total des ventes</h6>
+                                    <h3 id="todayTotal">0 FCFA</h3>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="info-card">
+                                    <h6 class="text-muted">Nombre de ventes</h6>
+                                    <h3 id="todayCount">0</h3>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="info-card">
+                                    <h6 class="text-muted">Panier moyen</h6>
+                                    <h3 id="todayAverage">0 FCFA</h3>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div id="ventesTodayList">
+                            <!-- Today's sales will be loaded here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profil Tab -->
+                <div class="tab-pane fade" id="profilContent" role="tabpanel">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="content-card">
+                                <h4 class="card-title">
+                                    <i class="bi bi-person-badge text-primary"></i>
+                                    Informations personnelles
+                                </h4>
+                                
+                                <div class="mb-3">
+                                    <label class="text-muted">Nom complet</label>
+                                    <p class="fw-bold" id="profilNom">-</p>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="text-muted">Email</label>
+                                    <p class="fw-bold" id="profilEmail">-</p>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="text-muted">Téléphone</label>
+                                    <p class="fw-bold" id="profilPhone">-</p>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="text-muted">Pharmacie</label>
+                                    <p class="fw-bold" id="profilPharmacie">-</p>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="text-muted">Date d'embauche</label>
+                                    <p class="fw-bold" id="profilDateEmbauche">-</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <div class="content-card">
+                                <h4 class="card-title">
+                                    <i class="bi bi-shield-lock text-primary"></i>
+                                    Sécurité
+                                </h4>
+                                
+                                <form id="changePasswordForm">
+                                    <div class="mb-3">
+                                        <label class="form-label">Ancien mot de passe</label>
+                                        <input type="password" class="form-control" id="oldPassword" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Nouveau mot de passe</label>
+                                        <input type="password" class="form-control" id="newPassword" required>
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Confirmer</label>
+                                        <input type="password" class="form-control" id="confirmPassword" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary-custom">
+                                        <i class="bi bi-check-circle me-2"></i>Changer le mot de passe
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore-compat.js"></script>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCXoNwKYj9GNgTSZr5wTWqIna6Cou33a98",
+            authDomain: "theovet-8323d.firebaseapp.com",
+            projectId: "theovet-8323d",
+            storageBucket: "theovet-8323d.firebasestorage.app",
+            messagingSenderId: "1007742031625",
+            appId: "1:1007742031625:web:3749c2ab333e7772c1a5d8"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // Enable offline persistence
+        db.enablePersistence()
+            .catch((err) => {
+                if (err.code == 'failed-precondition') {
+                    console.log('La persistance a échoué');
+                } else if (err.code == 'unimplemented') {
+                    console.log('La persistance n\'est pas disponible');
+                }
+            });
+
+        // Variables globales
+        let currentUser = null;
+        let currentVendeur = null;
+        let currentPharmacy = null;
+        let currentPharmacyId = null;
+        let stockCache = [];
+        let ventesToday = [];
+        let panierVente = [];
+        let lastSyncTime = null;
+
+        // Menu toggle
+        document.getElementById('menuToggle').addEventListener('click', function() {
+            document.getElementById('sidebarMenu').classList.toggle('show');
+            document.getElementById('sidebarOverlay').classList.toggle('show');
+        });
+
+        document.getElementById('sidebarOverlay').addEventListener('click', function() {
+            document.getElementById('sidebarMenu').classList.remove('show');
+            document.getElementById('sidebarOverlay').classList.remove('show');
+        });
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const submitBtn = e.target.querySelector('button');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Connexion...';
+            submitBtn.disabled = true;
+
+            try {
+                const email = document.getElementById('loginEmail').value;
+                const password = document.getElementById('loginPassword').value;
+
+                const userCredential = await auth.signInWithEmailAndPassword(email, password);
+                currentUser = userCredential.user;
+
+                // Récupérer le vendeur
+                const vendeursSnapshot = await db.collection('vendeurs')
+                    .where('vendeurId', '==', currentUser.uid)
+                    .get();
+
+                if (vendeursSnapshot.empty) {
+                    throw new Error('Compte vendeur non trouvé');
+                }
+
+                currentVendeur = {
+                    id: vendeursSnapshot.docs[0].id,
+                    ...vendeursSnapshot.docs[0].data()
+                };
+
+                currentPharmacyId = currentVendeur.pharmacyId;
+
+                // Récupérer la pharmacie
+                const pharmacyDoc = await db.collection('pharmacies').doc(currentPharmacyId).get();
+                if (!pharmacyDoc.exists) {
+                    throw new Error('Pharmacie non trouvée');
+                }
+
+                currentPharmacy = {
+                    id: pharmacyDoc.id,
+                    ...pharmacyDoc.data()
+                };
+
+                // Afficher le dashboard
+                document.getElementById('loginPage').style.display = 'none';
+                document.getElementById('dashboard').style.display = 'block';
+
+                // Mettre à jour l'affichage
+                updateDisplay();
+                
+                // Charger les données
+                await loadStock();
+                await loadVentesToday();
+                updateMedicamentSelect();
+                
+                // Mettre à jour la dernière synchronisation
+                updateLastSync();
+
+            } catch (error) {
+                alert('Erreur: ' + error.message);
+                await auth.signOut();
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+
+        // Déconnexion
+        function logout() {
+            auth.signOut();
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('dashboard').style.display = 'none';
+            document.getElementById('loginForm').reset();
+            panierVente = [];
+            ventesToday = [];
+            stockCache = [];
+        }
+
+        // Mettre à jour l'affichage
+        function updateDisplay() {
+            if (!currentPharmacy || !currentVendeur) return;
+
+            document.getElementById('pharmacyNameDisplay').innerHTML = `<i class="bi bi-building me-2"></i>${currentPharmacy.pharmacyName}`;
+            document.getElementById('vendeurNameDisplay').innerHTML = `<i class="bi bi-person me-2"></i>${currentVendeur.name || 'Vendeur'}`;
+            
+            document.getElementById('vendeurFullName').textContent = currentVendeur.name || 'Vendeur';
+            document.getElementById('vendeurEmail').textContent = currentVendeur.email || '';
+            
+            document.getElementById('profilNom').textContent = currentVendeur.name || '-';
+            document.getElementById('profilEmail').textContent = currentVendeur.email || '-';
+            document.getElementById('profilPhone').textContent = currentVendeur.phone || '-';
+            document.getElementById('profilPharmacie').textContent = currentPharmacy.pharmacyName || '-';
+            
+            if (currentVendeur.createdAt) {
+                const date = currentVendeur.createdAt.toDate ? 
+                    new Date(currentVendeur.createdAt.toDate()) : 
+                    new Date(currentVendeur.createdAt);
+                document.getElementById('profilDateEmbauche').textContent = date.toLocaleDateString('fr-FR');
+            }
+        }
+
+        // Mettre à jour la dernière synchronisation
+        function updateLastSync() {
+            const now = new Date();
+            lastSyncTime = now;
+            document.getElementById('lastSync').textContent = now.toLocaleTimeString('fr-FR');
+        }
+
+        // Charger le stock
+        async function loadStock() {
+            if (!currentPharmacyId) return;
+
+            try {
+                const snapshot = await db.collection('stock')
+                    .where('pharmacyId', '==', currentPharmacyId)
+                    .get();
+
+                stockCache = [];
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    stockCache.push({
+                        id: doc.id,
+                        ...data,
+                        // Convertir les timestamps si nécessaire
+                        createdAt: data.createdAt ? data.createdAt.toDate() : null
+                    });
+                });
+
+                displayStock(stockCache);
+                updateDashboard();
+                updateLastSync();
+            } catch (error) {
+                console.error('Erreur chargement stock:', error);
+                // Afficher un message d'erreur à l'utilisateur
+                document.getElementById('stockList').innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-exclamation-triangle text-danger"></i>
+                        <p>Erreur de chargement du stock</p>
+                        <small class="text-muted">${error.message}</small>
+                    </div>
+                `;
+            }
+        }
+
+        // Afficher le stock
+        function displayStock(stock) {
+            const stockList = document.getElementById('stockList');
+            const searchTerm = document.getElementById('searchStock')?.value.toLowerCase() || '';
+            
+            stockList.innerHTML = '';
+
+            if (stock.length === 0) {
+                stockList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-box"></i>
+                        <p>Aucun médicament en stock</p>
+                    </div>
+                `;
+                return;
+            }
+
+            let filteredStock = stock.filter(item => {
+                return !searchTerm || 
+                    (item.nom && item.nom.toLowerCase().includes(searchTerm)) ||
+                    (item.code && item.code.toLowerCase().includes(searchTerm)) ||
+                    (item.fournisseur && item.fournisseur.toLowerCase().includes(searchTerm));
+            });
+
+            if (filteredStock.length === 0) {
+                stockList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-search"></i>
+                        <p>Aucun résultat trouvé pour "${searchTerm}"</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filteredStock.forEach(item => {
+                const expiryDate = item.expiration ? new Date(item.expiration).toLocaleDateString('fr-FR') : 'N/A';
+                const today = new Date();
+                const expiryDateObj = item.expiration ? new Date(item.expiration) : null;
+                const daysToExpiry = expiryDateObj ? Math.ceil((expiryDateObj - today) / (1000 * 60 * 60 * 24)) : 999;
+                
+                let expiryClass = '';
+                let expiryBadge = '';
+                
+                if (daysToExpiry <= 0) {
+                    expiryClass = 'expiry-danger';
+                    expiryBadge = '<span class="badge bg-danger ms-2">Expiré</span>';
+                } else if (daysToExpiry <= 30) {
+                    expiryClass = 'expiry-warning';
+                    expiryBadge = '<span class="badge bg-warning text-dark ms-2">Expire bientôt</span>';
+                }
+
+                const card = document.createElement('div');
+                card.className = 'stock-card';
+                card.innerHTML = `
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6 class="mb-2">${item.nom || 'Sans nom'} ${expiryBadge}</h6>
+                            <p class="mb-1 small"><i class="bi bi-upc-scan me-2"></i>${item.code || 'Sans réf'}</p>
+                            <p class="mb-0 small"><i class="bi bi-building me-2"></i>${item.fournisseur || 'Fournisseur inconnu'}</p>
+                        </div>
+                        <div class="col-md-3">
+                            <span class="stock-quantity">${item.quantite || 0}</span>
+                            <p class="mb-0 small">en stock</p>
+                            ${item.quantite < 10 ? '<small class="text-danger">Stock faible</small>' : ''}
+                        </div>
+                        <div class="col-md-3">
+                            <span class="fw-bold">${item.prix ? item.prix.toLocaleString() + ' FCFA' : '-'}</span>
+                            <p class="stock-expiry mb-0 ${expiryClass}">
+                                <i class="bi bi-calendar me-1"></i>Exp: ${expiryDate}
+                            </p>
+                        </div>
+                    </div>
+                `;
+                stockList.appendChild(card);
+            });
+        }
+
+        // Rechercher dans le stock
+        document.getElementById('searchStock')?.addEventListener('input', () => {
+            displayStock(stockCache);
+        });
+
+        // Mettre à jour le select des médicaments
+        function updateMedicamentSelect() {
+            const select = document.getElementById('venteMedicament');
+            select.innerHTML = '<option value="">Sélectionner un médicament</option>';
+            
+            const stockDisponible = stockCache.filter(item => item.quantite > 0);
+            
+            if (stockDisponible.length === 0) {
+                select.innerHTML += '<option value="" disabled>Aucun médicament disponible</option>';
+                return;
+            }
+
+            stockDisponible.forEach(item => {
+                if (item.nom) {
+                    const option = document.createElement('option');
+                    option.value = item.id;
+                    option.dataset.prix = item.prix || 0;
+                    option.dataset.stock = item.quantite;
+                    option.textContent = `${item.nom} - Stock: ${item.quantite} - ${item.prix ? item.prix.toLocaleString() + ' FCFA' : 'Prix non défini'}`;
+                    select.appendChild(option);
+                }
+            });
+        }
+
+        // Sélection d'un médicament
+        document.getElementById('venteMedicament').addEventListener('change', function() {
+            const selected = this.options[this.selectedIndex];
+            const prix = selected.dataset.prix || 0;
+            document.getElementById('ventePrix').value = prix;
+        });
+
+        // Ajouter au panier de vente
+        function ajouterAuPanierVente() {
+            const medicamentId = document.getElementById('venteMedicament').value;
+            const quantite = parseInt(document.getElementById('venteQuantite').value);
+            const client = document.getElementById('venteClient').value;
+
+            if (!medicamentId) {
+                alert('Veuillez sélectionner un médicament');
+                return;
+            }
+
+            const medicament = stockCache.find(item => item.id === medicamentId);
+            
+            if (!medicament) {
+                alert('Médicament non trouvé');
+                return;
+            }
+
+            if (quantite > medicament.quantite) {
+                alert(`Quantité insuffisante en stock. Stock disponible: ${medicament.quantite}`);
+                return;
+            }
+
+            if (quantite < 1) {
+                alert('Quantité invalide');
+                return;
+            }
+
+            // Vérifier si le médicament est déjà dans le panier
+            const existingItem = panierVente.find(item => item.medicamentId === medicamentId);
+            if (existingItem) {
+                const totalQuantite = existingItem.quantite + quantite;
+                if (totalQuantite > medicament.quantite) {
+                    alert(`Quantité totale (${totalQuantite}) dépasse le stock disponible (${medicament.quantite})`);
+                    return;
+                }
+                existingItem.quantite += quantite;
+            } else {
+                panierVente.push({
+                    medicamentId: medicamentId,
+                    nom: medicament.nom,
+                    quantite: quantite,
+                    prixUnitaire: medicament.prix || 0,
+                    client: client || 'Anonyme'
+                });
+            }
+
+            afficherPanierVente();
+            
+            // Réinitialiser le formulaire
+            document.getElementById('venteMedicament').value = '';
+            document.getElementById('venteQuantite').value = '1';
+            document.getElementById('ventePrix').value = '';
+            document.getElementById('venteClient').value = '';
+        }
+
+        // Afficher le panier de vente
+        function afficherPanierVente() {
+            const panierDiv = document.getElementById('panierVenteItems');
+            let total = 0;
+
+            panierDiv.innerHTML = '';
+
+            if (panierVente.length === 0) {
+                panierDiv.innerHTML = '<p class="text-muted text-center">Panier vide</p>';
+                document.getElementById('panierVenteTotal').textContent = '0 FCFA';
+                return;
+            }
+
+            panierVente.forEach((item, index) => {
+                const itemTotal = item.quantite * item.prixUnitaire;
+                total += itemTotal;
+
+                const itemDiv = document.createElement('div');
+                itemDiv.className = 'cart-item';
+                itemDiv.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <strong>${item.nom}</strong><br>
+                            <small>${item.quantite} x ${item.prixUnitaire.toLocaleString()} FCFA</small><br>
+                            <small class="text-muted">Client: ${item.client}</small>
+                        </div>
+                        <div>
+                            <span class="fw-bold">${itemTotal.toLocaleString()} FCFA</span>
+                            <button class="btn btn-sm btn-danger ms-2" onclick="retirerDuPanierVente(${index})">
+                                <i class="bi bi-x"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                panierDiv.appendChild(itemDiv);
+            });
+
+            document.getElementById('panierVenteTotal').textContent = total.toLocaleString() + ' FCFA';
+        }
+
+        // Retirer du panier de vente
+        function retirerDuPanierVente(index) {
+            panierVente.splice(index, 1);
+            afficherPanierVente();
+        }
+
+        // Valider la vente
+        async function validerVente() {
+            if (panierVente.length === 0) {
+                alert('Panier vide');
+                return;
+            }
+
+            // Confirmation
+            if (!confirm('Confirmer la vente ?')) {
+                return;
+            }
+
+            try {
+                const total = panierVente.reduce((sum, item) => sum + (item.quantite * item.prixUnitaire), 0);
+
+                // Créer la vente avec timestamp
+                const venteData = {
+                    pharmacyId: currentPharmacyId,
+                    vendeurId: currentVendeur.vendeurId,
+                    vendeurName: currentVendeur.name,
+                    items: panierVente.map(item => ({
+                        ...item,
+                        dateVente: new Date().toISOString()
+                    })),
+                    total: total,
+                    date: firebase.firestore.FieldValue.serverTimestamp(),
+                    dateString: new Date().toISOString().split('T')[0] // Pour faciliter les requêtes
+                };
+
+                // Ajouter la vente
+                await db.collection('ventes').add(venteData);
+
+                // Mettre à jour le stock
+                const batch = db.batch();
+                for (const item of panierVente) {
+                    const medicamentRef = db.collection('stock').doc(item.medicamentId);
+                    const medicament = stockCache.find(m => m.id === item.medicamentId);
+                    const nouvelleQuantite = medicament.quantite - item.quantite;
+                    
+                    batch.update(medicamentRef, {
+                        quantite: nouvelleQuantite,
+                        lastUpdated: firebase.firestore.FieldValue.serverTimestamp()
+                    });
+                }
+                
+                await batch.commit();
+
+                alert('Vente enregistrée avec succès!');
+                panierVente = [];
+                afficherPanierVente();
+                
+                // Recharger les données
+                await loadStock();
+                await loadVentesToday();
+                updateMedicamentSelect();
+                
+            } catch (error) {
+                console.error('Erreur lors de la vente:', error);
+                alert('Erreur: ' + error.message);
+            }
+        }
+
+        // Charger les ventes du jour
+        async function loadVentesToday() {
+            if (!currentPharmacyId) return;
+
+            try {
+                // Obtenir le début et la fin de la journée
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                const tomorrow = new Date(today);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+
+                console.log('Recherche des ventes entre:', today, 'et', tomorrow);
+
+                // Requête pour les ventes d'aujourd'hui
+                const snapshot = await db.collection('ventes')
+                    .where('pharmacyId', '==', currentPharmacyId)
+                    .where('date', '>=', today)
+                    .where('date', '<', tomorrow)
+                    .orderBy('date', 'desc')
+                    .get();
+
+                console.log('Nombre de ventes trouvées:', snapshot.size);
+
+                ventesToday = [];
+                snapshot.forEach(doc => {
+                    const data = doc.data();
+                    ventesToday.push({
+                        id: doc.id,
+                        ...data,
+                        dateObj: data.date ? data.date.toDate() : null
+                    });
+                });
+
+                displayVentesToday();
+                updateDashboard();
+                
+            } catch (error) {
+                console.error('Erreur chargement ventes:', error);
+                
+                // Tentative de requête alternative sans orderBy
+                try {
+                    console.log('Tentative de requête alternative...');
+                    const snapshot = await db.collection('ventes')
+                        .where('pharmacyId', '==', currentPharmacyId)
+                        .get();
+
+                    ventesToday = [];
+                    snapshot.forEach(doc => {
+                        const data = doc.data();
+                        const venteDate = data.date ? data.date.toDate() : null;
+                        
+                        if (venteDate) {
+                            const today = new Date();
+                            today.setHours(0, 0, 0, 0);
+                            
+                            if (venteDate >= today) {
+                                ventesToday.push({
+                                    id: doc.id,
+                                    ...data,
+                                    dateObj: venteDate
+                                });
+                            }
+                        }
+                    });
+
+                    // Trier manuellement
+                    ventesToday.sort((a, b) => {
+                        if (!a.dateObj || !b.dateObj) return 0;
+                        return b.dateObj - a.dateObj;
+                    });
+
+                    displayVentesToday();
+                    updateDashboard();
+                    
+                } catch (fallbackError) {
+                    console.error('Erreur dans la requête alternative:', fallbackError);
+                    document.getElementById('ventesTodayList').innerHTML = `
+                        <div class="empty-state">
+                            <i class="bi bi-exclamation-triangle text-danger"></i>
+                            <p>Erreur de chargement des ventes</p>
+                            <small class="text-muted">${fallbackError.message}</small>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        // Afficher les ventes du jour
+        function displayVentesToday() {
+            const ventesList = document.getElementById('ventesTodayList');
+            ventesList.innerHTML = '';
+
+            if (ventesToday.length === 0) {
+                ventesList.innerHTML = `
+                    <div class="empty-state">
+                        <i class="bi bi-calendar-x"></i>
+                        <p>Aucune vente aujourd'hui</p>
+                    </div>
+                `;
+                
+                document.getElementById('todayTotal').textContent = '0 FCFA';
+                document.getElementById('todayCount').textContent = '0';
+                document.getElementById('todayAverage').textContent = '0 FCFA';
+                return;
+            }
+
+            let total = 0;
+            let count = 0;
+
+            ventesToday.forEach(vente => {
+                const date = vente.dateObj ? 
+                    vente.dateObj.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : 
+                    'N/A';
+                
+                total += vente.total || 0;
+                count++;
+
+                // Calculer le nombre d'articles
+                const nbArticles = vente.items ? vente.items.length : 0;
+
+                const card = document.createElement('div');
+                card.className = 'sale-card';
+                card.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <div class="d-flex align-items-center gap-2 mb-2">
+                                <span class="badge bg-primary">${date}</span>
+                                <span class="badge bg-success">${nbArticles} article(s)</span>
+                            </div>
+                            <p class="mb-1"><strong>Vendeur:</strong> ${vente.vendeurName || 'Inconnu'}</p>
+                            <p class="mb-0 small">
+                                <i class="bi bi-person me-1"></i>
+                                Clients: ${vente.items ? vente.items.map(i => i.client).filter((v,i,a) => a.indexOf(v) === i).join(', ') : 'Anonyme'}
+                            </p>
+                        </div>
+                        <div>
+                            <h5 class="text-primary mb-0">${vente.total ? vente.total.toLocaleString() : 0} FCFA</h5>
+                        </div>
+                    </div>
+                `;
+                ventesList.appendChild(card);
+            });
+
+            const moyenne = count > 0 ? total / count : 0;
+
+            document.getElementById('todayTotal').textContent = total.toLocaleString() + ' FCFA';
+            document.getElementById('todayCount').textContent = count;
+            document.getElementById('todayAverage').textContent = Math.round(moyenne).toLocaleString() + ' FCFA';
+        }
+
+        // Mettre à jour le dashboard
+        function updateDashboard() {
+            const stockCount = stockCache.length;
+            const stockFaible = stockCache.filter(item => item.quantite < 10).length;
+            
+            document.getElementById('dashboardStockCount').textContent = stockCount;
+            document.getElementById('dashboardStockFaible').textContent = stockFaible;
+            document.getElementById('dashboardVentesCount').textContent = ventesToday.length;
+
+            // Activité récente
+            const recentActivity = document.getElementById('recentActivity');
+            recentActivity.innerHTML = '';
+
+            if (ventesToday.length === 0) {
+                recentActivity.innerHTML = '<p class="text-muted">Aucune activité récente</p>';
+                return;
+            }
+
+            ventesToday.slice(0, 5).forEach(vente => {
+                const date = vente.dateObj ? 
+                    vente.dateObj.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }) : 
+                    'N/A';
+                
+                const div = document.createElement('div');
+                div.className = 'd-flex justify-content-between align-items-center mb-2 p-2 bg-light rounded';
+                div.innerHTML = `
+                    <div>
+                        <i class="bi bi-cart-check text-success me-2"></i>
+                        <span>Vente de ${vente.total ? vente.total.toLocaleString() : 0} FCFA</span>
+                        <small class="text-muted ms-2">(${vente.items ? vente.items.length : 0} articles)</small>
+                    </div>
+                    <small class="text-muted">${date}</small>
+                `;
+                recentActivity.appendChild(div);
+            });
+        }
+
+        // Exporter le stock en CSV
+        function exportStockCSV() {
+            if (stockCache.length === 0) {
+                alert('Aucun stock à exporter');
+                return;
+            }
+
+            let csvContent = "Médicament,Référence,Quantité,Prix,Date d'expiration,Fournisseur\n";
+
+            stockCache.forEach(item => {
+                const line = [
+                    `"${item.nom || ''}"`,
+                    `"${item.code || ''}"`,
+                    item.quantite || 0,
+                    item.prix || 0,
+                    `"${item.expiration || ''}"`,
+                    `"${item.fournisseur || ''}"`
+                ].join(',');
+                csvContent += line + '\n';
+            });
+
+            const blob = new Blob(["\uFEFF" + csvContent], { type: 'text/csv;charset=utf-8;' }); // Ajout de BOM pour UTF-8
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `stock_${new Date().toISOString().slice(0,10)}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+        }
+
+        // Changer le mot de passe
+        document.getElementById('changePasswordForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (newPassword !== confirmPassword) {
+                alert('Les mots de passe ne correspondent pas');
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                alert('Le mot de passe doit contenir au moins 6 caractères');
+                return;
+            }
+
+            try {
+                const user = auth.currentUser;
+                await user.updatePassword(newPassword);
+                alert('Mot de passe modifié avec succès!');
+                e.target.reset();
+            } catch (error) {
+                alert('Erreur: ' + error.message);
+            }
+        });
+
+        // Auth state observer
+        auth.onAuthStateChanged((user) => {
+            if (!user && document.getElementById('dashboard').style.display === 'block') {
+                logout();
+            }
+        });
+
+        // Rafraîchissement périodique
+        setInterval(() => {
+            if (currentPharmacyId) {
+                loadStock();
+                loadVentesToday();
+            }
+        }, 30000); // Toutes les 30 secondes
+
+        // Initialisation
+        document.addEventListener('DOMContentLoaded', () => {
+            console.log('Page chargée, en attente de connexion...');
+        });
+    </script>
+!-- Service Worker Registration -->
+<script>
+    if ('serviceWorker' in navigator) {
+        window.addEventListener('load', () => {
+            navigator.serviceWorker.register('service-worker.js')
+                .then(registration => {
+                    console.log('ServiceWorker enregistré:', registration);
+                })
+                .catch(error => {
+                    console.log('Erreur ServiceWorker:', error);
+                });
+        });
+    }
+</script>
+
+
+</body>
+</html> 
